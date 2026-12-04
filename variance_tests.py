@@ -227,7 +227,7 @@ class Draw:
         plt.xticks([])
         plt.yticks([])
 
-        groups = np.unique(group_col)
+        groups = group_col.unique()
         colors = ['#005461', "#7AD18E", '#AE2448', '#FA8721']
         colors = [colors[0], colors[2]] if len(groups) == 2 else colors
         # colors = plt.get_cmap(cmap)
@@ -237,7 +237,7 @@ class Draw:
             group_idx = groups.tolist().index(group)
             color = colors[group_idx % len(colors)]
             Draw.confidence_ellipse(mod[idx, 0], mod[idx, 1], plt.gca(), edgecolor='black', alpha=0.2, facecolor=color)
-            plt.scatter(mod[idx, 0], mod[idx, 1], label=group, alpha=0.75, color=color, s=10)
+            plt.scatter(mod[idx, 0], mod[idx, 1], label=group, alpha=0.65, color=color, s=5)
 
         if pcoa_pairs is not None:
             for i, j in pcoa_pairs:
