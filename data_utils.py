@@ -53,12 +53,13 @@ def create_noisy_data(data, proportion_of_std=0.1, seed=PROJECT_SEED):
     np.random.seed(seed)
     copy = data.copy()
     
-    otus_data = copy[get_otu_columns(copy)]
+    otu_columns = get_otu_columns(copy)
+    otus_data = copy[otu_columns]
     stds = otus_data.std()
     
     for sample_id, row in copy.iterrows():
         for idx, cell in row.items():
-            if idx in ['sample_id', 'phenotype', 'age'] or cell == 0.0:
+            if idx not in otu_columns or cell == 0.0:
                 continue
 
             std = stds[idx] * proportion_of_std
@@ -68,3 +69,15 @@ def create_noisy_data(data, proportion_of_std=0.1, seed=PROJECT_SEED):
 
     return copy
 
+def add_technical_bias(data, sigma=1.0, seed=PROJECT_SEED):
+    """
+    add noise with specific bias to some strains. sigma relates to bias strength (2=strong, 0=none).
+    """
+    np.random.seed(seed)
+    copy = data.copy()
+    
+    otu_columns = get_otu_columns(copy)
+    otus_data = copy[otu_columns]
+    amplification = 2 ** np.random.normal(loc=0, scale=sigma, size=len(otu_columns))
+    copy[otu_columns] = otus_data * amplification
+    return copy
