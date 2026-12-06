@@ -57,7 +57,7 @@ class OptimalTransportTest:
         get full file path in results folder for given file name.
         """
         return os.path.join(self.results_folder_name, file_name)
-        
+
     def show_variance_pre_transport(self):
         """
         method for showing variance between datasets and phenotypes pre-transport.
@@ -77,9 +77,53 @@ class OptimalTransportTest:
 
     def show_variance_post_transport(self):
         """
-        method for subclasses to implement showing variance between datasets and phenotypes post-transport.
+        method for showing variance between datasets and phenotypes post-transport.
         """
-        raise NotImplementedError()
+        target_data = self.target_dataset.copy()
+        source_data = self.source_dataset.copy()
+        projected = self.projected_data.copy()
+
+        # titration plot to measure batch effect
+        if self.should_run_pcoa:
+            variance_tests.Metrics.titration(self.source_dataset, self.target_dataset, self.projected_data, repeats=10, png_name=self._get_file_path('titration.png'))
+
+        combined_data = pd.concat([target_data, projected])
+        combined_data.set_index('sample_id', inplace=True)
+
+        # compare projection and original target (post transport)
+        print(f"\nComparing variance between {self.target_dataset_name} and projected:")
+        variance_tests.show_variance(combined_data, 'dataset', file_path=self._get_file_path('post_transport_by_database'),
+                                     should_run_pcoa=self.should_run_pcoa, should_show_pcoa=self.should_show_pcoa)
+        print(f"\nComparing variance between phenotypes in combined {self.target_dataset_name} and projected:")
+        variance_tests.show_variance(combined_data, 'phenotype', file_path=self._get_file_path('post_transport_by_phenotype'),
+                                     should_run_pcoa=self.should_run_pcoa, should_show_pcoa=self.should_show_pcoa)
+
+        print(f"\nComparing variance between dataset+phenotype in combined {self.target_dataset_name} and projected:")
+        target_data['dataset+phenotype'] = f'{self.target_dataset_name}_' + target_data['phenotype']
+        projected['dataset+phenotype'] = 'projected_' + projected['phenotype']
+        combined_data = pd.concat([target_data, projected])
+        combined_data.set_index('sample_id', inplace=True)
+        variance_tests.show_variance(combined_data, 'dataset+phenotype', file_path=self._get_file_path('post_transport_by_dataset_and_phenotype'),
+                                     should_run_pcoa=self.should_run_pcoa, should_show_pcoa=self.should_show_pcoa)
+
+        # compare projection and original source (before and after transport)
+        print(f"\nComparing variance between {self.source_dataset_name} (original) and projected:")
+        combined_data = pd.concat([source_data, projected])
+        combined_data.fillna(0.0, inplace=True)
+        combined_data.set_index('sample_id', inplace=True)
+        pairs = self._get_pairs(combined_data, f'_{self.source_dataset_name}', '_projected')
+        variance_tests.show_variance(combined_data, 'dataset', pcoa_pairs=pairs, file_path=self._get_file_path('source_vs_projected'),
+                                     should_run_pcoa=self.should_run_pcoa, should_show_pcoa=self.should_show_pcoa)
+
+        # how much each projection had moved - compare original target, source and projected
+        print(f"\nComparing variance between {self.target_dataset_name}, {self.source_dataset_name} and projected:")
+        combined_data = pd.concat([target_data, source_data, projected])
+        combined_data.fillna(0.0, inplace=True)
+        combined_data.set_index('sample_id', inplace=True)
+        pairs = self._get_pairs(combined_data, f'_{self.source_dataset_name}', '_projected')
+        variance_tests.show_variance(combined_data, 'dataset', pcoa_pairs=pairs, file_path=self._get_file_path('target_vs_source_vs_projected'),
+                                     should_run_pcoa=self.should_run_pcoa, should_show_pcoa=self.should_show_pcoa)
+
 
     def test_dataset_differentiation(self):
         """
@@ -195,7 +239,7 @@ class OptimalTransportTest:
                   \nPearson correlation mean: {np.mean(corr_values):.3f} (std: {np.std(corr_values):.3f}), p-value mean: {np.mean(p_values):.3f} (std: {np.std(p_values):.3f})\n")
 
     def _run_regressor(self, x, y, iterations=30):
-        regressor = RandomForestRegressor(random_state=data_utils.PROJECT_SEED)
+        regressor = RandomForestRegressor(n_jobs=-1, random_state=data_utils.PROJECT_SEED)
         mse_list = []
         corr_list = []
         for i in range(iterations):

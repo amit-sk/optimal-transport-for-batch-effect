@@ -61,8 +61,7 @@ class Metrics:
         Based on code from Guy Shur's thesis.
         """
         def _compute_pvals_from_testing_set(combined_otu_data, testing_set, half_set_size):
-            curr_pvals = [ranksums(combined_otu_data[testing_set[:half_set_size], otu], combined_otu_data[testing_set[half_set_size:], otu])[1]
-                          for otu in range(combined_otu_data.shape[1])]
+            curr_pvals = ranksums(combined_otu_data[testing_set[:half_set_size]], combined_otu_data[testing_set[half_set_size:]], axis=0)[1]
             curr_pvals = -1 * np.log(curr_pvals)
             return curr_pvals / repeats
 
@@ -131,7 +130,7 @@ class Metrics:
         test_data = test_dataset[data_utils.get_otu_columns(test_dataset)]
         test_phenotype = test_dataset[label]
 
-        classifier = RandomForestClassifier(random_state=seed)
+        classifier = RandomForestClassifier(random_state=seed, n_jobs=-1)
         classifier.fit(train_data, train_phenotype)
 
         label0 = classifier.classes_[0]

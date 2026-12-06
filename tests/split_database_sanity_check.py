@@ -18,45 +18,14 @@ class SplitDatabaseSanityCheck(OptimalTransportTest):
         super().__init__(risk_data_1, risk_data_2, should_run_pcoa=should_run_pcoa, should_show_pcoa=should_show_pcoa, should_test_signal_retention=should_test_signal_retention, **kwargs)
 
     def show_variance_post_transport(self):
-        # titration plot to measure batch effect
-        if self.should_run_pcoa:
-            variance_tests.Metrics.titration(self.source_dataset, self.target_dataset, self.projected_data, repeats=10, png_name=self._get_file_path('titration.png'))
-
+        super().show_variance_post_transport()
         # debug
         # if self.should_run_pcoa:
         #     self._observe_coupling_matrix()
 
-        combined_data = pd.concat([self.target_dataset, self.projected_data])
-        combined_data.set_index('sample_id', inplace=True)
-
-        # compare projection and original (post transport)
-        print("\nComparing variance between target and projected:")
-        variance_tests.show_variance(combined_data, 'dataset', file_path=self._get_file_path('post_transport_by_database'),
-                                     should_run_pcoa=self.should_run_pcoa, should_show_pcoa=self.should_show_pcoa)
-        
-        print("\nComparing variance between phenotypes in combined target and projected:")
-        variance_tests.show_variance(combined_data, 'phenotype', file_path=self._get_file_path('post_transport_by_phenotype'),
-                                     should_run_pcoa=self.should_run_pcoa, should_show_pcoa=self.should_show_pcoa)
-
-        # compare projection and source (before and after transport)
-        print("\nComparing variance between source and projected:")
-        combined_data = pd.concat([self.source_dataset, self.projected_data])
-        combined_data.set_index('sample_id', inplace=True)
-        pairs = self._get_pairs(combined_data, suffix1='source', suffix2='projected')
-        variance_tests.show_variance(combined_data, 'dataset', pcoa_pairs=pairs, file_path=self._get_file_path('source_vs_projected'),
-                                     should_run_pcoa=self.should_run_pcoa, should_show_pcoa=self.should_show_pcoa)
-
-        # how much each projection had moved - compare target, source, projected
-        print("\nComparing variance between target, source and projected:")
-        combined_data = pd.concat([self.target_dataset, self.source_dataset, self.projected_data])
-        combined_data.set_index('sample_id', inplace=True)
-        pairs = self._get_pairs(combined_data, suffix1='source', suffix2='projected')
-        variance_tests.show_variance(combined_data, 'dataset', pcoa_pairs=pairs, file_path=self._get_file_path('target_vs_source_vs_projected'),
-                                     should_run_pcoa=self.should_run_pcoa, should_show_pcoa=self.should_show_pcoa)
-
     def _observe_coupling_matrix(self):
         """
-        debug function, copy pasted with numerical constants fit for data
+        debug function, copy pasted with numerical constants fit for data.
         """
         print("\nObserving coupling matrix...")
 
