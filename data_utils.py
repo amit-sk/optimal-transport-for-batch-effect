@@ -37,6 +37,14 @@ def get_sample_ids_by_dataset(combined_data: pd.DataFrame) -> dict:
             for dataset in np.unique(combined_data['dataset'])}
 
 
+def split_dataset(data, seed=PROJECT_SEED):
+    shuffled = data.sample(frac=1.0, random_state=seed)
+    data1, data2 = np.split(shuffled, 2)
+    data1 = data1.reset_index(drop=True)
+    data2 = data2.reset_index(drop=True)
+    return data1, data2
+
+
 def renormalize_data(data, otu_only=False):
     if otu_only:
         sums = data.sum(axis=1) 
@@ -69,6 +77,7 @@ def create_noisy_data(data, proportion_of_std=0.1, seed=PROJECT_SEED):
 
     return copy
 
+
 def add_technical_bias(data, sigma=1.0, seed=PROJECT_SEED):
     """
     add noise with specific bias to some strains. sigma relates to bias strength (2=strong, 0=none).
@@ -81,3 +90,10 @@ def add_technical_bias(data, sigma=1.0, seed=PROJECT_SEED):
     amplification = 2 ** np.random.normal(loc=0, scale=sigma, size=len(otu_columns))
     copy[otu_columns] = otus_data * amplification
     return copy
+
+
+def simulate_batch_effect(data, random_noise_proportion_of_std=0.5, technical_bias_sigma=1.5, seed=PROJECT_SEED):
+    noisy_data = create_noisy_data(data, proportion_of_std=random_noise_proportion_of_std, seed=seed)  # random noise to everything
+    noisy_data = add_technical_bias(noisy_data, sigma=technical_bias_sigma, seed=seed)  # specific bias to some strains
+    noisy_data = renormalize_data(noisy_data)
+    return noisy_data

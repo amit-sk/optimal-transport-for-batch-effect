@@ -1,0 +1,2 @@
+self.alpha=0.01 as penalty weight for opposite phenotypes
+GW distance: 0.014487533236306218

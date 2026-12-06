@@ -14,14 +14,7 @@ class SplitDatabaseSanityCheck(OptimalTransportTest):
         Split risk dataset and transport one half onto the other half.
         """
         risk_data = pd.read_csv("risk_data.csv")
-        self.original_data = risk_data.copy()
-
-        shuffled = risk_data.sample(frac=1.0, random_state=data_utils.PROJECT_SEED)
-        risk_data_1, risk_data_2 = np.split(shuffled, 2)
-
-        risk_data_1 = risk_data_1.reset_index(drop=True)
-        risk_data_2 = risk_data_2.reset_index(drop=True)
-
+        risk_data_1, risk_data_2 = data_utils.split_dataset(risk_data, seed=data_utils.PROJECT_SEED)
         super().__init__(risk_data_1, risk_data_2, should_run_pcoa=should_run_pcoa, should_show_pcoa=should_show_pcoa, should_test_signal_retention=should_test_signal_retention, **kwargs)
 
     def show_variance_post_transport(self):

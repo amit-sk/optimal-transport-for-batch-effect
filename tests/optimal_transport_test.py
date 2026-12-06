@@ -29,7 +29,7 @@ class OptimalTransportTest:
         self.should_test_signal_retention = should_test_signal_retention
         self.results_folder_name = os.path.join('results', self.__class__.__name__) if results_folder_name is None else results_folder_name
 
-        self.source_dataset = source_dataset
+        self.source_dataset = source_dataset.copy()
         self.source_otu_data = self.source_dataset[data_utils.get_otu_columns(self.source_dataset)]
         self.source_distance_matrix = distance.squareform(distance.pdist(self.source_otu_data.values, metric='braycurtis'))
 
@@ -38,7 +38,7 @@ class OptimalTransportTest:
         self.source_dataset['sample_id'] = self.source_dataset['sample_id'] + '_' + self.source_dataset_name
         self.source_dataset['age'] = self.source_dataset['age']
 
-        self.target_dataset = target_dataset
+        self.target_dataset = target_dataset.copy()
         self.target_otu_data = self.target_dataset[data_utils.get_otu_columns(self.target_dataset)]
         self.target_distance_matrix = distance.squareform(distance.pdist(self.target_otu_data.values, metric='braycurtis'))
 

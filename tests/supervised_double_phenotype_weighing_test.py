@@ -44,6 +44,8 @@ class SupervisedDoublePhenotypeWeightingTests(OptimalTransportTest):
     Runs two SupervisedDoublePhenotypeWeightingTest, one for each phenotype in the source dataset.
     Does this for weights: 40-60, 30-70, 20-80, 10-90.
     """
+    weights_for_current_phenotype = (0.6, 0.7, 0.8, 0.9)
+
     class TestsRunner(UnsupervisedTransportTest):
         """
         internal class which runs the two transports per phenotype for a given weight.
@@ -103,7 +105,8 @@ class SupervisedDoublePhenotypeWeightingTests(OptimalTransportTest):
             print("Test complete.")
 
 
-    def __init__(self, should_run_pcoa=False, should_show_pcoa=False, should_test_signal_retention=False, **kwargs):
+    def __init__(self, should_run_pcoa=False, should_show_pcoa=False, should_test_signal_retention=False,
+                 weights_for_current_phenotype=(0.6, 0.7, 0.8, 0.9), **kwargs):
         # read here so the csv are only read once
         risk_data = pd.read_csv("risk_data.csv")
         mucosalibd_data = pd.read_csv("mucosalibd_data.csv")
@@ -111,6 +114,7 @@ class SupervisedDoublePhenotypeWeightingTests(OptimalTransportTest):
         # need original datasets for each test
         self.original_target_dataset = risk_data.copy()
         self.original_source_dataset = mucosalibd_data.copy()
+        self.weights_for_current_phenotype = weights_for_current_phenotype
 
         super().__init__(source_dataset=mucosalibd_data, target_dataset=risk_data, should_run_pcoa=should_run_pcoa, should_show_pcoa=should_show_pcoa,
                          should_test_signal_retention=should_test_signal_retention, source_dataset_name='mucosalibd', target_dataset_name='risk', **kwargs)
@@ -128,7 +132,7 @@ class SupervisedDoublePhenotypeWeightingTests(OptimalTransportTest):
         print("Showing variance pre-transport...")
         self.show_variance_pre_transport()
 
-        for weight_for_current_phenotype in [0.6, 0.7, 0.8, 0.9]:  # TODO: obtain current weight from init args
+        for weight_for_current_phenotype in self.weights_for_current_phenotype:
             print(f"\n\nRunning test with weights {int(weight_for_current_phenotype*100)}-{int((1-weight_for_current_phenotype)*100)}...\n")
             SupervisedDoublePhenotypeWeightingTests.TestsRunner(
                 original_source_dataset=self.original_source_dataset.copy(),

@@ -1,0 +1,13 @@
+Testing phenotype signal using Random Forest Classifier
+Source data before transport classification results - Accuracy: 0.732, AUC-ROC: 0.769
+Projection data after transport classification results - Accuracy: 0.660, AUC-ROC: 0.671
+
+Testing age signal using Random Forest Regressor (averaging 20 iterations)
+
+Source data before transport age regression results:                  
+MSE mean: 10.661 (std: 0.805)                  
+Pearson correlation mean: 0.205 (std: 0.048), p-value mean: 0.023 (std: 0.040)
+
+Projection data after transport age regression results:                  
+MSE mean: 11.187 (std: 0.813)                  
+Pearson correlation mean: 0.139 (std: 0.042), p-value mean: 0.109 (std: 0.116)
